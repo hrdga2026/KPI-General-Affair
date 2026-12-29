@@ -4,6 +4,7 @@
   let pendingState = null;
   let pendingDirtyRecords = new Set();
   let waiters = [];
+  let inFlight = Promise.resolve();
 
   function enabled() {
     return Boolean(config.supabaseUrl && config.anonKey);
@@ -29,6 +30,25 @@
     if (!response.ok) throw new Error(`Cloud load gagal (${response.status})`);
     const rows = await response.json();
     return rows[0]?.data || null;
+  }
+
+  async function uploadAssetPhoto(blob, path) {
+    if (!enabled()) throw new Error('Cloud belum dikonfigurasi.');
+    const objectPath = String(path).split('/').map(encodeURIComponent).join('/');
+    const base = config.supabaseUrl.replace(/\/$/, '');
+    const response = await fetch(`${base}/storage/v1/object/asset-photos/${objectPath}`, {
+      method: 'POST',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        'Content-Type': 'image/jpeg',
+        'Cache-Control': 'max-age=31536000',
+        'x-upsert': 'true'
+      },
+      body: blob
+    });
+    if (!response.ok) throw new Error(`Upload foto cloud gagal (${response.status}). Pastikan bucket asset-photos telah dibuat dengan policy yang sesuai.`);
+    return `${base}/storage/v1/object/public/asset-photos/${objectPath}?v=${Date.now()}`;
   }
 
   function normalizeStore(state) {
@@ -84,17 +104,21 @@
   }
 
   function flushPending() {
+    if (!pendingState) return inFlight;
     const state = pendingState;
     const dirtyRecords = [...pendingDirtyRecords];
     const currentWaiters = waiters;
     pendingState = null;
     pendingDirtyRecords = new Set();
     waiters = [];
-    saveMerged(state, dirtyRecords).then(result => {
+    const operation = inFlight.catch(() => {}).then(() => saveMerged(state, dirtyRecords));
+    inFlight = operation;
+    operation.then(result => {
       currentWaiters.forEach(({ resolve }) => resolve(result));
     }).catch(error => {
       currentWaiters.forEach(({ reject }) => reject(error));
     });
+    return operation;
   }
 
   function save(state, options = {}) {
@@ -104,11 +128,11 @@
     clearTimeout(timer);
     return new Promise((resolve, reject) => {
       waiters.push({ resolve, reject });
-      timer = setTimeout(async () => {
+      timer = setTimeout(() => {
         flushPending();
-      }, 120);
+      }, 70);
     });
   }
 
-  window.KpiCloud = { enabled, load, save, persist, saveMerged };
+  window.KpiCloud = { enabled, load, save, persist, saveMerged, uploadAssetPhoto };
 })();

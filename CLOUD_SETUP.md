@@ -4,7 +4,7 @@
 
 1. Buat proyek di Supabase.
 2. Buka **SQL Editor**.
-3. Jalankan seluruh isi `supabase-schema.sql`.
+3. Jalankan seluruh isi `supabase-schema.sql`. Skrip ini membuat tabel KPI dan bucket foto aset `asset-photos` (maksimum 1 MB).
 4. Buka **Project Settings > API**.
 5. Salin **Project URL** dan **anon public key**.
 
@@ -37,3 +37,5 @@ Panduan lebih lengkap tersedia di `GOOGLE_SITES.md`.
 
 Konfigurasi ini mengikuti kebutuhan dashboard tanpa login. Siapa pun yang memiliki
 tautan dapat membaca dan mengubah data. Jangan gunakan untuk data rahasia.
+Foto aset juga dapat dilihat publik melalui URL dashboard. Foto di-resize dan dikompres
+menjadi JPEG sebelum diunggah; berkas yang dipilih tetap dibatasi maksimum 1 MB.

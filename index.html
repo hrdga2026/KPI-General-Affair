@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#8f1212">
   <title>KPI General Affair</title>
-  <link rel="stylesheet" href="styles.css?v=20260727-maintenance-ticket-sppg">
+  <link rel="stylesheet" href="styles.css?v=20260729-asset-photos">
 </head>
 <body>
   <section class="login-screen" id="loginScreen">
@@ -73,10 +73,15 @@
     </div>
   </dialog>
 
+  <dialog id="photoDialog" class="photo-dialog">
+    <div class="photo-preview">
+      <div class="dialog-head"><div><small>FOTO ASSET</small><h2 id="photoTitle">Foto Asset</h2></div><button type="button" id="closePhotoDialog" aria-label="Tutup">×</button></div>
+      <img id="photoLargeImage" alt="Foto Asset">
+    </div>
+  </dialog>
+
   <script src="cloud-config.js"></script>
-  <script src="cloud-store.js?v=20260723-cloud-sync"></script>
-  <script src="rute-sync.js?v=20260824"></script>
-  <script src="script.js?v=20260824-rute-maintenance-sync"></script>
+  <script src="cloud-store.js?v=20260729-asset-photos"></script>
+  <script src="script.js?v=20260729-asset-photos"></script>
 </body>
 </html>
-
